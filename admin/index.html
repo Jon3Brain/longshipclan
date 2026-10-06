@@ -132,6 +132,27 @@ header{background:var(--bg-near-black);border-bottom:2px solid var(--accent);pos
 .c-confirm.danger{background:rgba(209,73,91,.13)}
 .c-confirm .free{display:block;color:var(--bad);font-size:12.5px;margin-top:3px;font-style:italic}
 .c-confirm button{padding:7px 14px;font-size:12px}
+.c-log{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.log-list{display:grid;gap:5px;margin-bottom:9px}
+.le{display:flex;gap:9px;align-items:baseline;font-size:12.5px;line-height:1.45}
+.le-when{color:var(--muted);white-space:nowrap;font-size:11.5px;min-width:46px}
+.le-tag{font-family:var(--head);text-transform:uppercase;letter-spacing:.05em;font-size:10.5px;
+  padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
+.le-note   .le-tag{color:var(--muted)}
+.le-status .le-tag{color:var(--accent-hi)}
+.le-email  .le-tag{color:var(--ok)}
+.le-in     .le-tag{color:var(--warn)}
+.le-body{color:var(--text);word-break:break-word}
+.le-body .q{color:var(--muted)}
+.log-more{background:none;border:none;color:var(--accent);font-family:var(--body);text-transform:none;
+  letter-spacing:0;font-size:12px;padding:2px 0;cursor:pointer}
+.log-more:hover{background:none;color:var(--accent-hi)}
+.log-add{display:flex;gap:7px}
+.log-add input{flex:1;min-width:120px;background:var(--bg-near-black);border:1px solid var(--line);color:var(--text);
+  padding:7px 9px;font-size:13px;font-family:var(--body)}
+.log-add input:focus{outline:none;border-color:var(--accent)}
+.log-add button{padding:7px 13px;font-size:12px}
+.log-empty{color:var(--muted);font-style:italic;font-size:12.5px;margin-bottom:9px}
 .c-err{margin-top:9px;color:#ffb9c2;font-size:12.5px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:var(--bg-near-black);border:2px solid var(--accent);
   color:var(--text);padding:12px 20px;font-family:var(--head);letter-spacing:.05em;text-transform:uppercase;font-size:14px;z-index:60;
@@ -464,8 +485,132 @@ function card(o){
   if(o.tracking) h.push('<div class="c-meta" style="margin-top:8px">Tracking: <code>' + esc(o.tracking) + "</code></div>");
   if(o.notes)    h.push('<div class="c-notes">' + esc(o.notes) + "</div>");
   h.push(actions(o));
+  h.push(logBlock(o));
   h.push("</div>");
   return h.join("");
+}
+
+/* ---------- interaction log ---------- */
+
+var LOG_OPEN = {};          // refs whose full history is expanded
+
+function entriesFor(ref){
+  return (DATA && DATA.activity && DATA.activity[ref]) ? DATA.activity[ref] : [];
+}
+
+function ago(iso){
+  if(!iso) return "";
+  var d = new Date(iso); if(isNaN(d)) return "";
+  var mins = Math.floor((Date.now()-d.getTime())/60000);
+  if(mins < 1)    return "now";
+  if(mins < 60)   return mins + "m";
+  if(mins < 1440) return Math.floor(mins/60) + "h";
+  var days = Math.floor(mins/1440);
+  if(days < 60)   return days + "d";
+  return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+}
+
+function entryClass(e){
+  if(e.direction === "in")        return ["le-in","Reply"];
+  if(e.channel   === "email")     return ["le-email","Sent"];
+  if(e.channel   === "status")    return ["le-status","Status"];
+  return ["le-note","Note"];
+}
+
+function entryRow(e){
+  var k = entryClass(e);
+  var txt = e.channel === "email" || e.direction === "in"
+    ? (e.subject ? esc(e.subject) : esc(e.body))
+    : esc(e.body);
+  return '<div class="le ' + k[0] + '">' +
+           '<span class="le-when">' + esc(ago(e.at)) + "</span>" +
+           '<span class="le-tag">' + esc(k[1]) + "</span>" +
+           '<span class="le-body">' + txt + (e.actor ? ' <span class="q">— ' + esc(e.actor) + "</span>" : "") + "</span>" +
+         "</div>";
+}
+
+function logBlock(o){
+  var all = entriesFor(o.ref).slice().reverse();   // newest first
+  var open = !!LOG_OPEN[o.ref];
+  var show = open ? all : all.slice(0,2);
+  var h = ['<div class="c-log" data-ref="' + esc(o.ref) + '">'];
+
+  if(!all.length){
+    h.push('<div class="log-empty">No history yet.</div>');
+  } else {
+    h.push('<div class="log-list">' + show.map(entryRow).join("") + "</div>");
+    if(all.length > 2){
+      h.push('<button class="log-more" data-more="' + esc(o.ref) + '">' +
+             (open ? "Show less" : "Show all " + all.length) + "</button>");
+    }
+  }
+
+  h.push('<div class="log-add">' +
+           '<input class="note" type="text" placeholder="Add a note…" aria-label="Add a note to ' + esc(o.ref) + '" />' +
+           '<button class="note-go">Log</button>' +
+         "</div></div>");
+  return h.join("");
+}
+
+$("orders").addEventListener("click", function(e){
+  var t = e.target;
+  if(!t.closest) return;
+
+  var more = t.closest("button.log-more");
+  if(more){
+    var r = more.dataset.more;
+    LOG_OPEN[r] = !LOG_OPEN[r];
+    renderOrders();
+    return;
+  }
+
+  var go = t.closest("button.note-go");
+  if(go){ saveNote(go.closest(".c-log")); return; }
+});
+
+$("orders").addEventListener("keydown", function(e){
+  if(e.key !== "Enter") return;
+  var inp = e.target.closest ? e.target.closest("input.note") : null;
+  if(!inp) return;
+  e.preventDefault();
+  saveNote(inp.closest(".c-log"));
+});
+
+function saveNote(box){
+  var ref = box.dataset.ref;
+  var inp = box.querySelector("input.note");
+  var btn = box.querySelector("button.note-go");
+  var txt = inp.value.trim();
+  if(!txt){ inp.focus(); return; }
+
+  inp.disabled = true; btn.disabled = true; btn.textContent = "…";
+
+  apiPost({ kind:"admin-note", passcode: CODE, orderRef: ref, note: txt })
+    .then(function(res){
+      if(res && res.ok){
+        DATA = res;
+        LOG_OPEN[ref] = true;      // keep the new note visible
+        render();
+        toast("Note logged · " + ref);
+      } else {
+        inp.disabled = false; btn.disabled = false; btn.textContent = "Log";
+        noteErr(box, res && res.error === "BAD_CODE"
+          ? "Your session expired — lock and sign in again."
+          : "Couldn't save that note.");
+      }
+    })
+    .catch(function(err){
+      inp.disabled = false; btn.disabled = false; btn.textContent = "Log";
+      noteErr(box, scriptErrMsg(err) || "Network problem — the note was not saved.");
+    });
+}
+
+function noteErr(box, msg){
+  var old = box.querySelector(".c-err");
+  if(old) old.remove();
+  var d = document.createElement("div");
+  d.className = "c-err"; d.textContent = msg;
+  box.appendChild(d);
 }
 
 /* ---------- status changes ---------- */
