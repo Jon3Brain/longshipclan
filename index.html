@@ -80,6 +80,7 @@ section{padding:64px 0}
 .card .thumb .flip:hover{background:var(--accent);color:#100D0E}
 .card .body{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1}
 .card h3{font-size:20px;margin-bottom:4px}
+.numfix{font-family:var(--body);font-weight:700}  /* Viking face draws 9 like 0 */
 .card .desc{color:var(--muted);font-size:14px;margin-bottom:12px;flex:1}
 .card .price{font-family:var(--head);font-size:24px;color:var(--accent);font-weight:700;margin-bottom:12px}
 .card .stock{font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--muted);margin-bottom:10px;min-height:14px}
@@ -277,6 +278,10 @@ const STORE = {
   //   colors: (optional) [{name, img}] -> adds a color picker that swaps the photo
   //   sizes:  (optional) ["S","M",...] for apparel
   products: [
+    { id:"relic1", cat:"coins", name:"9 Relics Coin Set — Coin 1: Courage", price:35, badge:"Pre-Sale", numbered:true,
+      images:["images/relic1_front.jpg","images/relic1_back.jpg","images/relic1_promo.jpg"],
+      desc:"<strong>⚔️ THE NINE RELICS OF THE OATH ⚔️<br>PRE-SALE | COIN 1 OF 9 — COURAGE</strong><br><br>Longship Clan proudly introduces the first release in an exclusive nine-coin collectible series. Each coin embodies one of the Nine Noble Virtues that every Brother swears to uphold.<br><br>🔸 $35 SHIPPED<br>🔸 2.5-inch collectible coins<br>🔸 Individually numbered 001–100<br>🔸 Limited, one-time production run<br>🔸 Only 100 of each coin produced<br><br>Those who purchase the first coin will have the exclusive opportunity to pre-reserve the remaining eight coins and “The Oath Keeper” pendant, securing their matching serial number throughout the entire collection.<br><br>Coins will be released individually every few months, with payment only due when each coin arrives. There is no upfront payment required to reserve the remaining coins.<br><br>Brothers who collect all nine coins will be eligible to receive the exclusive “The Oath Keeper” pendant. Details to come!<br><br>More than a collection, these coins are a tangible reminder of the oath we have taken." },
+
     { id:"coin", cat:"coins", name:"Longship Clan Coin", price:40, badge:"Coin", numbered:true,
       images:["images/coin_front.jpg","images/coin_back.jpg"],
       desc:"3-inch two-sided challenge coin — Longship Clan on the front, Iron Vikings Nomad on the back. Individually numbered." },
@@ -321,6 +326,8 @@ const STORE = {
 };
 /* ============ END EDIT BLOCK ============ */
 
+// The Viking display face draws 9 almost like 0 — set any 9 in a heading in the body face.
+const headSafe = t => String(t).replace(/9/g,'<span class="numfix">9</span>');
 const fmt = n => "$" + (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,"");
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("lc_cart_v2")) || []; } catch(e){ cart = []; }
@@ -358,7 +365,7 @@ function cardHTML(p){
     <div class="thumb">${p.badge?`<span class="tag-badge">${p.badge}</span>`:""}${imgEl}</div>
     ${gallery}
     <div class="body">
-      <h3>${p.name}</h3>
+      <h3>${headSafe(p.name)}</h3>
       <div class="desc">${p.desc||""}</div>
       <div class="price">${priceHTML}</div>
       <div class="stock" id="stock-${p.id}"></div>
@@ -491,7 +498,7 @@ function renderCart(){
   box.innerHTML = cart.map(c=>`
     <div class="line-item">
       <div class="li-info">
-        <div class="li-name">${c.name}</div>
+        <div class="li-name">${headSafe(c.name)}</div>
         ${c.opt?`<div class="li-sub">${c.optLabel||"Option"}: ${c.opt}</div>`:""}
         ${c.deliv?`<div class="li-sub">Delivery: ${c.deliv}</div>`:""}
         <div class="li-price">${fmt(c.price)} each</div>
