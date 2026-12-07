@@ -380,7 +380,7 @@ function renderSales(){
   }
 
   var notes = [];
-  if(s.gifted)    notes.push(s.giftOrders + " gifted order" + (s.giftOrders===1?"":"s") +
+  if(s.gifted)    notes.push(s.giftOrders + " gifted/donated order" + (s.giftOrders===1?"":"s") +
                              " (" + money0(s.gifted) + ") excluded from sales.");
   if(s.cancelled) notes.push("Cancelled orders (" + money0(s.cancelled) + ") excluded.");
   notes.push("Sales counts orders marked Paid/Ready or Completed/Shipped.");
@@ -396,6 +396,7 @@ var TABS = [
   { id:"toShip", label:"Needs Shipping" },
   { id:"unpaid", label:"Unpaid" },
   { id:"paid",   label:"Paid" },
+  { id:"gifted", label:"Gifted/Donated" },
   { id:"orders", label:"All Orders" }
 ];
 function renderTabs(){
@@ -441,7 +442,7 @@ function statusClass(s){
   if(s === "Pending Payment")    return ["pending","b-pending","Unpaid"];
   if(s === "Paid/Ready")         return ["ready","b-ready","Paid · ship it"];
   if(s === "Completed/Shipped")  return ["done","b-done","Shipped"];
-  if(s === "Gifted/Given")       return ["gift","b-gift","Gifted"];
+  if(isGiftStatus(s))            return ["gift","b-gift","Gifted/Donated"];
   if(s === "Cancelled")          return ["void","b-void","Cancelled"];
   return ["done","b-done", s || "—"];
 }
@@ -454,7 +455,7 @@ function card(o){
   h.push('<div class="c-top"><div>');
   h.push('<span class="c-buyer">' + esc(o.buyer || "(no name)") + "</span>");
   h.push('<span class="badge ' + sc[1] + '">' + esc(sc[2]) + "</span>");
-  if(o.isGift && o.status !== "Gifted/Given") h.push('<span class="badge b-gift">Gift</span>');
+  if(o.isGift && !isGiftStatus(o.status)) h.push('<span class="badge b-gift">Gift</span>');
   if(o.isPickup) h.push('<span class="badge b-pickup">Pickup</span>');
   h.push('<div class="c-meta"><code>' + esc(o.ref) + "</code> · " + esc(fdate(o.date)));
   if(age !== null && age >= 0) h.push(" · " + age + "d ago");
@@ -617,10 +618,18 @@ function noteErr(box, msg){
 
 /* The server sends the script's own STATUS_OPTIONS, so adding a status in
    Code.gs reaches this dropdown with no page change. The literal below is only
-   a fallback for an older deployed script. */
-var STATUS_FALLBACK = ["Pending Payment","Paid/Ready","Completed/Shipped","Gifted/Given","Cancelled"];
+   a fallback for an older deployed script, and lists only what that older
+   script accepts: offering a status it would refuse just produces an error. */
+var STATUS_FALLBACK = ["Pending Payment","Paid/Ready","Completed/Shipped","Cancelled"];
 function statuses(){
   return (DATA && DATA.statusOptions && DATA.statusOptions.length) ? DATA.statusOptions : STATUS_FALLBACK;
+}
+/* Gifted/Donated: given away (a gift or a raffle donation). Stays sold and off
+   the store, never counted as money owed or collected. Named by the server. */
+var GIFT_FALLBACK = ["Gifted/Donated"];
+function isGiftStatus(s){
+  var g = (DATA && DATA.giftStatuses && DATA.giftStatuses.length) ? DATA.giftStatuses : GIFT_FALLBACK;
+  return g.indexOf(s) !== -1;
 }
 var PENDING  = null;   // ref currently awaiting confirmation
 
@@ -666,7 +675,7 @@ function shortStatus(s){
   if(s==="Completed/Shipped") return "Shipped";
   if(s==="Paid/Ready")        return "Paid";
   if(s==="Pending Payment")   return "Unpaid";
-  if(s==="Gifted/Given")      return "Gifted";
+  if(isGiftStatus(s))         return "Gifted/Donated";
   return s;
 }
 
@@ -684,8 +693,8 @@ function askConfirm(box){
             "</b> to <b>" + esc(next) + "</b>?" +
             (trk ? '<span class="free" style="color:var(--muted)">Tracking: ' + esc(trk) + "</span>" : "") +
             (danger ? '<span class="free">This frees the serial back to the store — it will go back on sale.</span>' : "") +
-            (next === "Gifted/Given"
-              ? '<span class="free" style="color:var(--muted)">Counts as completed with no income. The item stays out of inventory.</span>'
+            (isGiftStatus(next)
+              ? '<span class="free" style="color:var(--muted)">Given away: never counted as money owed or collected. The items stay sold and off the store.</span>'
               : "") +
             "</div>" +
             '<button class="yes">Confirm</button>' +
