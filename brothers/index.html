@@ -166,23 +166,23 @@ footer .small{color:#7c726d;font-size:13px}
 
       <div class="rate-grid">
         <div class="rate-card lead">
-          <h3>Monthly</h3>
-          <div class="big">$30</div>
-          <div class="who">per month — prospects &amp; newly patched</div>
+          <h3>First of the Year</h3>
+          <div class="big">$160</div>
+          <div class="who">your first quarter each year — $100 of it goes to nationals</div>
         </div>
         <div class="rate-card" id="rate-quarterly">
           <h3>Quarterly</h3>
-          <div class="big">$90</div>
-          <div class="who">per quarter — patched, elected 1/1</div>
+          <div class="big">$60</div>
+          <div class="who">each quarter after that</div>
         </div>
         <div class="rate-card">
-          <h3>Yearly</h3>
+          <h3>Full Year</h3>
           <div class="big">$340</div>
-          <div class="who">per year — patched, elected 1/1</div>
+          <div class="who">$160 + $60 + $60 + $60</div>
         </div>
       </div>
 
-      <p class="rate-note">Prospects and newly patched brothers are <strong>monthly, $30</strong> — no exceptions. Pay ahead if you want; it's still recorded month by month. Patched brothers elect quarterly or yearly <strong>on January 1st</strong>. Your plan is set on the roster, not here.</p>
+      <p class="rate-note">Everyone pays <strong>quarterly</strong>, prospects and patched alike. Your <strong>first quarter of the year is $160</strong> — that covers your $100 national dues — and <strong>every quarter after is $60</strong>. That's Q1 for anyone who's a member on January 1st; if you join mid-year, it's the quarter you join. Paying the whole year at once is fine — it's still recorded quarter by quarter.</p>
 
       <div class="qr-grid">
         <div class="qr-card">
@@ -385,39 +385,46 @@ function duesMember(){
   const id = duesEl("du_member").value;
   return DUESAPI.info.members.filter(function(m){ return m.id===id; })[0] || null;
 }
-// Build the "starting period" options to match the member's plan.
-function duesPeriodOptions(plan){
-  const now = new Date(), y = now.getFullYear(), mo = now.getMonth(); // 0-based
-  const out = [];
-  if(plan==="Yearly"){
-    for(var i=0;i<2;i++) out.push({v:String(y+i), t:String(y+i)});
-  } else if(plan==="Quarterly"){
-    var q = Math.floor(mo/3);                     // 0-based current quarter
-    for(var j=-1;j<5;j++){
-      var t=q+j, yy=y+Math.floor(t/4), qq=((t%4)+4)%4+1;
-      out.push({v:yy+"-Q"+qq, t:yy+" Q"+qq});
-    }
-  } else {
-    var names=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    for(var k=-2;k<12;k++){
-      var yy2=y+Math.floor((mo+k)/12), mm=(((mo+k)%12)+12)%12;
-      out.push({v:yy2+"-"+("0"+(mm+1)).slice(-2), t:names[mm]+" "+yy2});
-    }
+// Everyone is quarterly. A quarter costs firstQuarterRate if it is the
+// member's first quarter that year, otherwise quarterRate. The server works
+// the amount out again on submit; this is only what the page shows.
+function duesFirstQ(m, y){
+  if(m.firstQuarter && m.firstQuarter[y] !== undefined) return Number(m.firstQuarter[y]);
+  return 1;
+}
+function duesQuarterAmt(m, y, q){
+  const info = DUESAPI.info, f = duesFirstQ(m, y);
+  if(!f || q < f) return null;
+  return q === f ? (info.firstQuarterRate||160) : (info.quarterRate||60);
+}
+function duesTrackFrom(){
+  const t = /^(\d{4})-Q([1-4])$/.exec((DUESAPI.info && DUESAPI.info.trackFrom) || "");
+  return t ? {y:Number(t[1]), q:Number(t[2])} : {y:0, q:1};
+}
+function duesPeriodOptions(m){
+  const now = new Date(), y = now.getFullYear(), cq = Math.floor(now.getMonth()/3); // 0-based
+  const tf = duesTrackFrom(), out = [];
+  for(var j=-1;j<6;j++){
+    var t=cq+j, yy=y+Math.floor(t/4), qq=((t%4)+4)%4+1;
+    if(yy<tf.y || (yy===tf.y && qq<tf.q)) continue;
+    if(duesQuarterAmt(m, yy, qq)===null) continue;
+    out.push({v:yy+"-Q"+qq, t:yy+" Q"+qq+" ("+["Jan–Mar","Apr–Jun","Jul–Sep","Oct–Dec"][qq-1]+")", y:yy, q:qq});
   }
   return out;
 }
-function duesMaxUnits(plan){
-  const cap = (DUESAPI.info && DUESAPI.info.maxPrepay) || 12;
-  if(plan==="Yearly") return Math.min(2, cap);
-  if(plan==="Quarterly") return Math.min(4, cap);
-  return Math.min(12, cap);
-}
-function duesUnitWord(plan, n){
-  const w = plan==="Yearly" ? "year" : (plan==="Quarterly" ? "quarter" : "month");
-  return n+" "+w+(n===1?"":"s");
+function duesSpan(m){
+  // the quarters covered by the current start + count, with amounts
+  const start = duesEl("du_start").value, n = Math.max(1, parseInt(duesEl("du_units").value,10)||1);
+  const mt = /^(\d{4})-Q([1-4])$/.exec(start); if(!mt) return [];
+  const out = [];
+  for(var i=0;i<n;i++){
+    var t=(Number(mt[2])-1)+i, yy=Number(mt[1])+Math.floor(t/4), qq=(t%4)+1;
+    out.push({label:yy+" Q"+qq, amt:duesQuarterAmt(m, yy, qq)});
+  }
+  return out;
 }
 function duesRefresh(){
-  const m = duesMember(), msg = duesEl("du_msg");
+  const m = duesMember();
   const btn = duesEl("du_btn"), pl = duesEl("du_planline");
   if(!m){
     pl.hidden = true; btn.disabled = true;
@@ -427,33 +434,40 @@ function duesRefresh(){
     return;
   }
   pl.hidden = false;
-  duesEl("du_plantext").textContent = m.plan+" — $"+m.rate+" per "+
-    (m.plan==="Yearly"?"year":(m.plan==="Quarterly"?"quarter":"month"))+"  ("+m.status+")";
+  const y = new Date().getFullYear(), f = duesFirstQ(m, y);
+  duesEl("du_plantext").textContent = f ? ("Quarterly — your $"+(DUESAPI.info.firstQuarterRate||160)+" quarter in "+y+" is Q"+f+"  ("+m.status+")")
+                                        : ("Quarterly  ("+m.status+")");
 
-  // (Re)build period + count selectors for this member's plan.
   const startSel = duesEl("du_start"), prevStart = startSel.value;
   startSel.innerHTML = "";
-  duesPeriodOptions(m.plan).forEach(function(o){
+  const opts = duesPeriodOptions(m);
+  opts.forEach(function(o){
     const el=document.createElement("option"); el.value=o.v; el.textContent=o.t; startSel.appendChild(el);
   });
-  // Default to the current period (index 2 for monthly, 1 for quarterly, 0 for yearly).
-  startSel.selectedIndex = m.plan==="Monthly" ? 2 : (m.plan==="Quarterly" ? 1 : 0);
-  if(prevStart && Array.prototype.some.call(startSel.options,function(o){return o.value===prevStart;})) startSel.value=prevStart;
+  // default to the current quarter when it's on offer
+  const now=new Date(), cur=now.getFullYear()+"-Q"+(Math.floor(now.getMonth()/3)+1);
+  if(opts.some(function(o){return o.v===cur;})) startSel.value=cur;
+  if(DUESAPI.lastMember===m.id && prevStart && opts.some(function(o){return o.v===prevStart;})) startSel.value=prevStart;
+  DUESAPI.lastMember = m.id;
 
   const unitSel = duesEl("du_units"), prevUnits = unitSel.value;
   unitSel.innerHTML = "";
-  for(var n=1;n<=duesMaxUnits(m.plan);n++){
-    const el=document.createElement("option"); el.value=String(n); el.textContent=duesUnitWord(m.plan,n); unitSel.appendChild(el);
+  const cap = Math.min(4, (DUESAPI.info && DUESAPI.info.maxPrepay) || 4);
+  for(var n=1;n<=cap;n++){
+    const el=document.createElement("option"); el.value=String(n); el.textContent=n+" quarter"+(n===1?"":"s"); unitSel.appendChild(el);
   }
-  if(prevUnits && Number(prevUnits)<=duesMaxUnits(m.plan)) unitSel.value=prevUnits;
+  if(prevUnits && Number(prevUnits)<=cap) unitSel.value=prevUnits;
 
-  duesTotal(); btn.disabled=false;
+  duesTotal(); btn.disabled = !opts.length;
+  if(!opts.length) duesEl("du_breakdown").textContent = "No quarters open to report yet.";
 }
 function duesTotal(){
   const m = duesMember(); if(!m) return;
-  const n = Math.max(1, parseInt(duesEl("du_units").value,10)||1);
-  duesEl("du_total").textContent = "$"+(m.rate*n);
-  duesEl("du_breakdown").textContent = duesUnitWord(m.plan,n)+" × $"+m.rate;
+  const span = duesSpan(m);
+  const total = span.reduce(function(s,p){ return s+(p.amt||0); },0);
+  duesEl("du_total").textContent = "$"+total;
+  duesEl("du_breakdown").textContent = span.map(function(p){ return p.label+" $"+p.amt; }).join(" + ") || "—";
+  return total;
 }
 async function loadDues(){
   const sel = duesEl("du_member"); if(!sel) return;
@@ -476,7 +490,7 @@ async function loadDues(){
     }
     const d=duesEl("du_paidon");
     if(d && !d.value){ const t=new Date(); d.value=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2); }
-    sel.onchange=duesRefresh; duesEl("du_units").onchange=duesTotal;
+    sel.onchange=duesRefresh; duesEl("du_units").onchange=duesTotal; duesEl("du_start").onchange=duesTotal;
     duesRefresh();
   }catch(e){
     sel.innerHTML = "<option value=''>Roster unavailable — try again later</option>";
@@ -495,7 +509,7 @@ async function submitDues(){
   if(!paidOn){ msg.className="pre-msg err"; msg.textContent="Put in the date you sent the money."; return; }
 
   const duesRef = "DUES-"+Date.now();
-  const total = m.rate*units;
+  const total = duesTotal();
   btn.disabled=true; btn.textContent="Submitting…"; msg.className="pre-msg"; msg.textContent="";
 
   let out={};
@@ -519,22 +533,25 @@ async function submitDues(){
   }
   if(!out || out.success!==true){
     msg.className="pre-msg err";
-    msg.textContent="That didn't record"+(out&&out.error?(" ("+out.error+")"):"")+". Nothing was saved — let an officer know.";
+    var why = out&&out.error==="before_joined" ? " — that quarter is before you joined" :
+              out&&out.error==="before_tracking" ? " — that quarter is before the tracker starts" :
+              (out&&out.error?(" ("+out.error+")"):"");
+    msg.textContent="That didn't record"+why+". Nothing was saved — let an officer know if that's wrong.";
     return;
   }
 
   try{
     await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({access_key:DUESAPI.web3formsKey, subject:"DUES REPORTED — "+m.name+" ($"+total+")",
+      body:JSON.stringify({access_key:DUESAPI.web3formsKey, subject:"DUES REPORTED — "+m.name+" ($"+(out.total!=null?out.total:total)+")",
         from_name:"Longship Clan Brothers", botcheck:"",
         "Type":"Dues self-report (awaiting confirmation)","Dues Ref":duesRef,"Member":m.name,
-        "Plan":m.plan,"Periods":(out.periods||[]).join(", "),"Per Period":"$"+m.rate,
-        "Total":"$"+total,"Method":method,"Paid On":paidOn,"Notes":notes||"—"})});
+        "Plan":"Quarterly","Periods":(out.periods||[]).join(", "),"Per Period":(out.amounts||[]).map(function(a){return "$"+a;}).join(" / "),
+        "Total":"$"+(out.total!=null?out.total:total),"Method":method,"Paid On":paidOn,"Notes":notes||"—"})});
   }catch(e){}
 
   msg.className="pre-msg ok";
   msg.innerHTML="Logged — <strong>"+duesRef+"</strong> — "+(out.periods||[]).join(", ")+
-    " ($"+total+"). It shows as <strong>Reported</strong> until an officer confirms the payment landed.";
+    " ($"+(out.total!=null?out.total:total)+"). It shows as <strong>Reported</strong> until an officer confirms the payment landed.";
   duesEl("du_notes").value="";
 }
 loadDues();
