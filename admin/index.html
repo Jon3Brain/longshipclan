@@ -162,6 +162,55 @@ header{background:var(--bg-near-black);border-bottom:2px solid var(--accent);pos
 .err-box{background:rgba(209,73,91,.12);border:1px solid var(--bad);color:#ffb9c2;padding:14px 16px;margin:20px 0;font-size:14px}
 .loading{text-align:center;color:var(--muted);padding:60px 20px;font-family:var(--head);letter-spacing:.1em;text-transform:uppercase}
 footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);font-size:12px;text-align:center}
+/* ---- view switch ---- */
+.views{display:flex;gap:8px;margin-top:16px}
+.views button{background:transparent;color:var(--muted);border-color:var(--line);padding:8px 18px;font-size:13px}
+.views button[aria-pressed="true"]{background:var(--accent);color:#100D0E;border-color:var(--accent)}
+
+/* ---- dues tracker ---- */
+.d-bar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 4px;align-items:center}
+.d-bar select,.d-bar input{background:var(--bg-near-black);border:1px solid var(--line);color:var(--text);padding:9px 11px;font-size:14px;font-family:var(--body)}
+.d-bar input{flex:1;min-width:180px}
+.d-bar select:focus,.d-bar input:focus{outline:none;border-color:var(--accent)}
+.d-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);margin-top:14px}
+table.dg{border-collapse:collapse;width:100%;min-width:860px;font-size:13.5px}
+.dg th{font-family:var(--head);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;color:var(--muted);font-weight:400;
+  padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.dg th.m{text-align:center;width:42px}
+.dg th.qh{text-align:center;color:var(--accent);border-left:1px solid var(--line);font-size:12px;font-family:var(--body);font-weight:700}
+.dg td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+.dg td.m{text-align:center;padding:4px 0}
+.dg td.qs{border-left:1px solid var(--line)}
+.dg .road{font-family:var(--head);letter-spacing:.04em;font-size:15px;color:var(--accent)}
+.dg .full{color:var(--muted);font-size:12px}
+.dg .due{font-family:var(--body);font-weight:700}
+.dg .due.z{color:var(--muted);font-weight:400}
+.dg .due.o{color:var(--warn)}
+.dg tr.inact td{opacity:.5}
+.dot{width:18px;height:18px;border-radius:50%;display:inline-block;border:2px solid transparent;cursor:pointer;padding:0;vertical-align:middle}
+.dot.paid{background:var(--ok);border-color:var(--ok)}
+.dot.rep{background:transparent;border-color:var(--warn);box-shadow:inset 0 0 0 3px var(--panel);background-color:var(--warn)}
+.dot.late{background:transparent;border-color:var(--bad)}
+.dot.up{background:transparent;border-color:#555}
+.dot.na{cursor:default;border:none;width:auto;height:auto;color:#555}
+button.dot:hover{transform:scale(1.15);background-color:inherit}
+.dot.paid:hover{background:var(--ok)} .dot.late:hover,.dot.up:hover{background:rgba(255,255,255,.08)}
+.dot.sel{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:10px;align-items:center}
+.legend .dot{cursor:default;width:13px;height:13px;margin-right:5px}
+.d-act{background:var(--bg-near-black);border:1px solid var(--accent);padding:13px 15px;margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.d-act.danger{border-color:var(--bad);background:rgba(209,73,91,.1)}
+.d-act .q{flex:1;min-width:220px;font-size:14px}
+.d-act .q b{font-family:var(--body)}
+.d-act .sub{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;font-style:italic}
+.d-act select,.d-act input{background:var(--bg);border:1px solid var(--line);color:var(--text);padding:7px 9px;font-size:13px;font-family:var(--body)}
+.d-act button{padding:7px 14px;font-size:12px}
+.qtab{width:100%;border-collapse:collapse;font-size:14px}
+.qtab th{font-family:var(--head);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;color:var(--muted);font-weight:400;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.qtab th:first-child,.qtab td:first-child{text-align:left}
+.qtab td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.05);text-align:right;font-family:var(--body)}
+.qtab tr.tot td{font-weight:700;border-bottom:none;border-top:1px solid var(--line)}
+.qtab td.fut{color:var(--muted);font-style:italic}
 @media(max-width:620px){ .c-amt{font-size:17px} .tile .v{font-size:25px} }
 @media(max-width:560px){
   .nav{height:58px;gap:8px}
@@ -202,8 +251,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);f
 
   <div class="container">
     <div class="page-head">
-      <h1>Store <span>Desk</span></h1>
+      <h1 id="pageTitle">Store <span>Desk</span></h1>
       <div class="sub" id="stamp"></div>
+      <div class="views" role="group" aria-label="View"><button data-view="store" aria-pressed="true">Store Desk</button><button data-view="dues" aria-pressed="false">Dues</button></div>
     </div>
 
     <div id="errBox" class="err-box" hidden></div>
@@ -219,6 +269,33 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--muted);f
         <input id="q" type="search" placeholder="Filter by name, order #, item, email…" aria-label="Filter orders" />
       </div>
       <div class="orders" id="orders"></div>
+    </div>
+    <div id="duesBody" hidden>
+      <div class="tiles" id="dTiles"></div>
+      <div class="d-bar">
+        <select id="dYear" aria-label="Year"></select>
+        <select id="dShow" aria-label="Show">
+          <option value="all">All members</option>
+          <option value="owing">Owing anything</option>
+          <option value="1">Not paid · Q1</option>
+          <option value="2">Not paid · Q2</option>
+          <option value="3">Not paid · Q3</option>
+          <option value="4">Not paid · Q4</option>
+        </select>
+        <input id="dQ" type="search" placeholder="Filter by road name or name…" aria-label="Filter members" />
+      </div>
+      <div class="legend">
+        <span><span class="dot paid"></span>Paid (confirmed)</span>
+        <span><span class="dot rep"></span>Reported, needs confirming</span>
+        <span><span class="dot late"></span>Due, not paid</span>
+        <span><span class="dot up"></span>Not due yet</span>
+        <span>Click a month to mark its quarter.</span>
+      </div>
+      <div class="d-wrap"><table class="dg" id="dGrid"></table></div>
+      <div id="dAct"></div>
+      <div class="weeks" id="dQuarters"></div>
+      <div class="note" id="dNote"></div>
+      <div style="height:60px"></div>
     </div>
   </div>
 
@@ -324,7 +401,7 @@ function fetchAdmin(code){
 }
 
 function load(){
-  $("loading").hidden = false; $("body").hidden = true; $("errBox").hidden = true;
+  $("loading").hidden = false; $("body").hidden = true; $("duesBody").hidden = true; $("errBox").hidden = true;
   fetchAdmin(CODE).then(function(res){
     if(!res || !res.ok){
       if(res && res.error === "BAD_CODE"){ lock(); return; }
@@ -347,12 +424,14 @@ $("lock").addEventListener("click", lock);
 
 /* ---------- render ---------- */
 function render(){
-  $("loading").hidden = true; $("body").hidden = false; $("errBox").hidden = true;
+  $("loading").hidden = true; $("errBox").hidden = true;
   $("stamp").textContent = "Live from the Store Tracker · " +
     new Date(DATA.generatedAt).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
   renderSales();
   renderTabs();
   renderOrders();
+  renderDues();
+  setView(VIEW);
 }
 
 function renderSales(){
@@ -733,6 +812,276 @@ function doUpdate(strip){
       '<button class="no ghost">Back</button>';
   });
 }
+
+/* =====================================================================
+   DUES TRACKER — members x Jan-Dec, quarterly schedule
+   Data: DATA.duesTracker (roster + Dues ledger, from the Apps Script).
+   The first quarter a member is in each year is $160 ($100 nationals +
+   $60 clan); every later quarter is $60. Same rule as the server; the
+   server re-derives the amount on every write, so this copy is display.
+   ===================================================================== */
+var VIEW = "store", DYEAR = null, DSEL = null, DBUSY = false;
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function dT(){ return (DATA && DATA.duesTracker) || null; }
+function dJoined(m){ return m.joined ? new Date(m.joined) : null; }
+function dFirstQ(m, y){
+  var j = dJoined(m);
+  if(!j || isNaN(j)) return 1;
+  if(j.getFullYear() < y) return 1;
+  if(j.getFullYear() > y) return 0;
+  return Math.floor(j.getMonth()/3) + 1;
+}
+function dRate(m, y, q){
+  var T = dT(), f = dFirstQ(m, y);
+  if(!f || q < f) return null;
+  return q === f ? T.firstQuarterRate : T.quarterRate;
+}
+function dTracked(y, q){
+  var T = dT();
+  return y > T.trackFromYear || (y === T.trackFromYear && q >= T.trackFromQuarter);
+}
+function dToday(){ var T = dT(); return T && T.today ? new Date(T.today) : new Date(); }
+function dQStart(y, q){ return new Date(y, (q-1)*3, 1); }
+function dQDue(y, q){ return dQStart(y, q) <= dToday(); }
+
+/* Ledger rows that still count for member+month: Confirmed beats Reported. */
+function dCell(mid, y, mo){
+  var a = new Date(y, mo, 1), b = new Date(y, mo+1, 0, 23, 59, 59);
+  var best = null;
+  dT().entries.forEach(function(e){
+    if(e.mid !== mid || e.status === "Rejected" || !e.start || !e.end) return;
+    if(new Date(e.start) > b || new Date(e.end) < a) return;
+    if(!best || (e.status === "Confirmed" && best.status !== "Confirmed")) best = e;
+  });
+  return best;
+}
+/* One quarter's state for a member. */
+function dQuarter(m, y, q){
+  var rate = dRate(m, y, q);
+  if(!dTracked(y, q)) return { state:"na", why:"not tracked", rate:rate };
+  if(rate === null)   return { state:"na", why:"not a member yet", rate:null };
+  var e = dCell(m.id, y, (q-1)*3);
+  if(e && e.status === "Confirmed") return { state:"paid", entry:e, rate:rate };
+  if(e) return { state:"rep", entry:e, rate:rate };
+  if(!m.active) return { state:"na", why:"inactive", rate:rate };
+  return { state: dQDue(y, q) ? "late" : "up", rate:rate };
+}
+
+function dYears(){
+  var T = dT(), ys = {}, now = dToday().getFullYear();
+  for(var y = T.trackFromYear; y <= Math.max(now, T.trackFromYear) + 1; y++) ys[y] = 1;
+  T.entries.forEach(function(e){ if(e.start) ys[new Date(e.start).getFullYear()] = 1; });
+  return Object.keys(ys).map(Number).sort();
+}
+
+function renderDues(){
+  var T = dT();
+  if(!T){
+    $("dTiles").innerHTML = ""; $("dGrid").innerHTML = ""; $("dQuarters").innerHTML = ""; $("dAct").innerHTML = "";
+    $("dNote").innerHTML = '<div class="err-box">The deployed Apps Script doesn\u2019t send dues tracker data yet. Redeploy it (Manage deployments \u2192 pencil \u2192 New version).</div>';
+    return;
+  }
+  var years = dYears();
+  if(DYEAR === null){
+    var cy = dToday().getFullYear();
+    DYEAR = years.indexOf(cy) !== -1 ? cy : years[0];
+  }
+  $("dYear").innerHTML = years.map(function(y){
+    return '<option value="' + y + '"' + (y===DYEAR?" selected":"") + ">" + y + "</option>";
+  }).join("");
+
+  var y = DYEAR;
+  var rows = T.members.filter(function(m){
+    if(m.active) return true;
+    return [1,2,3,4].some(function(q){ var s = dQuarter(m, y, q).state; return s==="paid"||s==="rep"; });
+  });
+
+  // per-member and per-quarter figures
+  var totals = { owingMembers:0, owing:0, collected:0, awaiting:0 };
+  var perQ = [1,2,3,4].map(function(q){ return { q:q, unpaid:0, due:0, collected:0, awaiting:0, started:dQDue(y,q), tracked:dTracked(y,q) }; });
+  rows.forEach(function(m){
+    m._q = [1,2,3,4].map(function(q){ return dQuarter(m, y, q); });
+    m._owe = 0;
+    m._q.forEach(function(s, i){
+      var P = perQ[i];
+      if(s.state === "paid"){ totals.collected += s.entry.amount; P.collected += s.entry.amount; }
+      if(s.state === "rep"){ totals.awaiting += s.entry.amount; P.awaiting += s.entry.amount; }
+      if(s.state === "late"){ m._owe += s.rate; P.unpaid++; P.due += s.rate; }
+    });
+    if(m._owe > 0){ totals.owingMembers++; totals.owing += m._owe; }
+  });
+
+  var t = [];
+  t.push(tile("owed", "Members past due · " + y, String(totals.owingMembers), "active members with a started quarter unpaid"));
+  t.push(tile("owed", "Amount past due", money0(totals.owing), "quarters started and not paid"));
+  t.push(tile("ship", "Collected · " + y, money0(totals.collected), "confirmed payments"));
+  t.push(tile("", "Awaiting confirmation", money0(totals.awaiting), "reported by brothers, not yet confirmed"));
+  $("dTiles").innerHTML = t.join("");
+
+  // filter
+  var show = $("dShow").value, fq = $("dQ").value.trim().toLowerCase();
+  var list = rows.filter(function(m){
+    if(fq && (m.name + " " + (m.road||"")).toLowerCase().indexOf(fq) === -1) return false;
+    if(show === "owing") return m._owe > 0;
+    if(/^[1-4]$/.test(show)){ var s = m._q[Number(show)-1].state; return s === "late" || s === "up" || s === "rep"; }
+    return true;
+  }).sort(function(a, b){ return (a.road || a.name).localeCompare(b.road || b.name); });
+
+  // grid
+  var h = '<thead><tr><th rowspan="2">Road name</th><th rowspan="2">Status</th><th rowspan="2">Past due</th>';
+  [1,2,3,4].forEach(function(q){
+    h += '<th class="qh" colspan="3">Q' + q + (dTracked(y,q) ? "" : " · not tracked") + "</th>";
+  });
+  h += "</tr><tr>";
+  MONTHS.forEach(function(mn, i){ h += '<th class="m' + (i%3===0?" qh":"") + '" style="color:var(--muted)">' + mn + "</th>"; });
+  h += "</tr></thead><tbody>";
+  if(!list.length){
+    h += '<tr><td colspan="15" class="empty">' + (rows.length ? "Nobody matches that filter." : "No members on the roster yet.") + "</td></tr>";
+  }
+  list.forEach(function(m){
+    h += '<tr' + (m.active ? "" : ' class="inact"') + ">" +
+         '<td><div class="road">' + esc(m.road || m.name) + '</div><div class="full">' + esc(m.road ? m.name : "") + "</div></td>" +
+         "<td>" + esc(m.status) + (m.active ? "" : " · inactive") + "</td>" +
+         '<td class="due ' + (m._owe ? "o" : "z") + '">' + money0(m._owe) + "</td>";
+    for(var mo = 0; mo < 12; mo++){
+      var q = Math.floor(mo/3) + 1, s = m._q[q-1];
+      var cls = (mo%3===0 ? "m qs" : "m");
+      if(s.state === "na"){
+        h += '<td class="' + cls + '"><span class="dot na" title="' + esc(s.why) + '">–</span></td>';
+        continue;
+      }
+      var tip = MONTHS[mo] + " · Q" + q + " " + y + " · " + money0(s.rate) +
+        (s.state==="paid" ? " · paid" : s.state==="rep" ? " · reported, not confirmed" : s.state==="late" ? " · due, not paid" : " · not due yet");
+      var sel = (DSEL && DSEL.mid===m.id && DSEL.y===y && DSEL.q===q) ? " sel" : "";
+      h += '<td class="' + cls + '"><button class="dot ' + s.state + sel + '" data-mid="' + esc(m.id) + '" data-q="' + q +
+           '" title="' + esc(tip) + '" aria-label="' + esc((m.road||m.name) + " " + tip) + '"></button></td>';
+    }
+    h += "</tr>";
+  });
+  $("dGrid").innerHTML = h + "</tbody>";
+
+  // quarterly breakdown
+  var qh = '<h3>Quarterly breakdown — ' + y + '</h3><table class="qtab"><tr><th>Quarter</th><th>Unpaid</th><th>Past due</th><th>Collected</th><th>Awaiting</th></tr>';
+  var sum = { unpaid:0, due:0, collected:0, awaiting:0 };
+  perQ.forEach(function(P){
+    var fut = !P.started || !P.tracked;
+    qh += "<tr><td>Q" + P.q + " (" + MONTHS[(P.q-1)*3] + "–" + MONTHS[(P.q-1)*3+2] + ")" + "</td>" +
+          (P.tracked ? (fut ? '<td class="fut" colspan="2">not due yet</td>' : "<td>" + P.unpaid + "</td><td>" + money0(P.due) + "</td>")
+                     : '<td class="fut" colspan="2">not tracked</td>') +
+          "<td>" + money0(P.collected) + "</td><td>" + money0(P.awaiting) + "</td></tr>";
+    sum.unpaid += P.unpaid; sum.due += P.due; sum.collected += P.collected; sum.awaiting += P.awaiting;
+  });
+  qh += '<tr class="tot"><td>Total</td><td>' + sum.unpaid + "</td><td>" + money0(sum.due) + "</td><td>" + money0(sum.collected) + "</td><td>" + money0(sum.awaiting) + "</td></tr></table>";
+  $("dQuarters").innerHTML = qh;
+
+  $("dNote").textContent = "Schedule: the first quarter a member is in each year is " + money0(T.firstQuarterRate) +
+    " (" + money0(T.nationalsShare) + " to nationals + " + money0(T.firstQuarterRate - T.nationalsShare) + " clan), every quarter after is " +
+    money0(T.quarterRate) + " — " + money0(T.firstQuarterRate + 3*T.quarterRate) + " for a full year. New members: their $160 quarter is the quarter on their Joined date in the Members tab. " +
+    "Tracking starts " + T.trackFromYear + " Q" + T.trackFromQuarter + ". A quarter counts as due on its first day.";
+
+  renderDuesAct();
+}
+
+function renderDuesAct(){
+  var box = $("dAct");
+  if(!DSEL){ box.innerHTML = ""; return; }
+  var T = dT(), m = T.members.filter(function(x){ return x.id === DSEL.mid; })[0];
+  if(!m){ DSEL = null; box.innerHTML = ""; return; }
+  var s = dQuarter(m, DSEL.y, DSEL.q);
+  var who = "<b>" + esc(m.road || m.name) + "</b>", per = "<b>" + DSEL.y + " Q" + DSEL.q + "</b> (" +
+            MONTHS[(DSEL.q-1)*3] + "–" + MONTHS[(DSEL.q-1)*3+2] + ")";
+  var h;
+  if(s.state === "paid"){
+    h = '<div class="d-act danger"><div class="q">Undo ' + who + "\u2019s " + per + " payment of <b>" + money0(s.entry.amount) + "</b>?" +
+        '<span class="sub">Confirmed' + (s.entry.method ? " · " + esc(s.entry.method) : "") + (s.entry.paidOn ? " · paid " + esc(fdate(s.entry.paidOn)) : "") +
+        ". The ledger row is kept and marked Rejected, and the quarter shows as unpaid again.</span></div>" +
+        '<button class="d-yes" data-action="undo">Undo payment</button><button class="d-no ghost">Back</button></div>';
+  } else if(s.state === "rep"){
+    h = '<div class="d-act"><div class="q">Confirm ' + who + "\u2019s reported payment for " + per + " — <b>" + money0(s.entry.amount) + "</b>?" +
+        '<span class="sub">Reported' + (s.entry.method ? " · " + esc(s.entry.method) : "") + (s.entry.paidOn ? " · sent " + esc(fdate(s.entry.paidOn)) : "") +
+        ". Only confirm once you\u2019ve seen the money land.</span></div>" +
+        '<button class="d-yes" data-action="confirm">Confirm</button><button class="d-rej ghost" data-action="undo">Reject report</button><button class="d-no ghost">Back</button></div>';
+  } else {
+    var today = new Date(), iso = today.getFullYear() + "-" + ("0"+(today.getMonth()+1)).slice(-2) + "-" + ("0"+today.getDate()).slice(-2);
+    var opts = (T.methods || ["Venmo","Cash App","Cash","Other"]).map(function(x){ return '<option>' + esc(x) + "</option>"; }).join("");
+    h = '<div class="d-act"><div class="q">Mark ' + who + " paid for " + per + " — <b>" + money0(s.rate) + "</b>" +
+        (s.rate === T.firstQuarterRate ? " (first quarter of the year — includes " + money0(T.nationalsShare) + " nationals)" : "") + "?" +
+        '<span class="sub">Writes a Confirmed row to the Dues ledger. The amount is set by the sheet, not this page.</span></div>' +
+        '<select id="dMethod" aria-label="Paid with">' + opts + "</select>" +
+        '<input id="dPaidOn" type="date" value="' + iso + '" aria-label="Paid on" />' +
+        '<button class="d-yes" data-action="confirm">Mark paid</button><button class="d-no ghost">Back</button></div>';
+  }
+  box.innerHTML = h;
+}
+
+$("dGrid").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button.dot") : null;
+  if(!b || DBUSY) return;
+  DSEL = { mid: b.dataset.mid, y: DYEAR, q: Number(b.dataset.q) };
+  renderDues();
+  $("dAct").scrollIntoView({ block:"nearest", behavior:"smooth" });
+});
+$("dAct").addEventListener("click", function(e){
+  var t = e.target; if(!t.closest || DBUSY) return;
+  if(t.closest(".d-no")){ DSEL = null; renderDues(); return; }
+  var go = t.closest("[data-action]");
+  if(go) doDuesMark(go.dataset.action);
+});
+$("dYear").addEventListener("change", function(){ DYEAR = Number($("dYear").value); DSEL = null; renderDues(); });
+$("dShow").addEventListener("change", renderDues);
+$("dQ").addEventListener("input", renderDues);
+
+function doDuesMark(action){
+  if(!DSEL) return;
+  var sel = DSEL, m = $("dMethod"), p = $("dPaidOn");
+  var payload = { kind:"admin-dues-mark", passcode: CODE, memberId: sel.mid, period: sel.y + "-Q" + sel.q, action: action };
+  if(m) payload.method = m.value;
+  if(p && p.value) payload.paidOn = p.value;
+  DBUSY = true;
+  $("dAct").innerHTML = '<div class="d-act"><div class="q">Saving…</div></div>';
+  apiPost(payload).then(function(res){
+    DBUSY = false;
+    if(res && res.ok){
+      DATA = res; DSEL = null; render();
+      var u = res.duesUpdated || {};
+      toast((u.how === "undone" ? "Undone · " : "Paid · ") + (u.member || "") + " · " + (u.period || "").replace("-", " "));
+      return;
+    }
+    var msg = "Couldn\u2019t save that.";
+    var er = res && res.error;
+    if(er === "BAD_CODE") msg = "Your session expired — lock and sign in again.";
+    if(er === "BUSY") msg = "The sheet was busy. Try again in a moment.";
+    if(er === "ALREADY_CONFIRMED") msg = "That quarter is already confirmed — hit Refresh.";
+    if(er === "NOTHING_TO_UNDO") msg = "Nothing on the books for that quarter — hit Refresh.";
+    if(er === "BEFORE_JOINED") msg = "He wasn\u2019t a member yet that quarter (check Joined on the Members tab).";
+    if(er === "NOT_TRACKED") msg = "That quarter is before tracking starts.";
+    if(er === "UNKNOWN_MEMBER") msg = "That member isn\u2019t on the roster any more — hit Refresh.";
+    if(er === "SERVER") msg = "The script hit an error: " + (res.detail || "");
+    $("dAct").innerHTML = '<div class="d-act danger"><div class="q c-err">' + esc(msg) + '</div><button class="d-no ghost">Back</button></div>';
+  }).catch(function(err){
+    DBUSY = false;
+    $("dAct").innerHTML = '<div class="d-act danger"><div class="q c-err">' +
+      esc(scriptErrMsg(err) || "Network problem — nothing was saved.") + '</div><button class="d-no ghost">Back</button></div>';
+  });
+}
+
+function setView(v){
+  VIEW = v;
+  try{ sessionStorage.setItem("lc_admin_view", v); }catch(e){}
+  Array.prototype.forEach.call(document.querySelectorAll(".views button"), function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.view === v));
+  });
+  $("pageTitle").innerHTML = v === "dues" ? "Dues <span>Tracker</span>" : "Store <span>Desk</span>";
+  if(DATA && DATA.ok){
+    $("body").hidden = (v !== "store");
+    $("duesBody").hidden = (v !== "dues");
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll(".views button"), function(b){
+  b.addEventListener("click", function(){ setView(b.dataset.view); });
+});
+try{ var sv = sessionStorage.getItem("lc_admin_view"); if(sv === "dues" || sv === "store") VIEW = sv; }catch(e){}
 
 var toastT = null;
 function toast(msg){
