@@ -211,6 +211,47 @@ button.dot:hover{transform:scale(1.15);background-color:inherit}
 .qtab td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.05);text-align:right;font-family:var(--body)}
 .qtab tr.tot td{font-weight:700;border-bottom:none;border-top:1px solid var(--line)}
 .qtab td.fut{color:var(--muted);font-style:italic}
+
+/* ---- treasurer ---- */
+:root{--t-sales:#E35205;--t-exp:#4C8FD9}
+.t-bar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 4px;align-items:center}
+.t-bar label{color:var(--muted);font-size:14px}
+.t-bar select{background:var(--bg-near-black);border:1px solid var(--line);color:var(--text);padding:9px 11px;font-size:14px;font-family:var(--body)}
+.t-bar select:focus{outline:none;border-color:var(--accent)}
+.t-bar button{padding:8px 16px;font-size:12px;margin-left:auto}
+#tTiles{margin-top:14px}
+.tile .v.neg{color:#ff9aa6}
+.t-panel{background:var(--panel);border:1px solid var(--line);padding:14px 18px;margin-top:14px}
+.t-panel h3{font-size:14px;color:var(--muted);margin-bottom:8px;font-family:'Oswald',sans-serif}
+.t-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.t-two .t-panel{min-width:0}
+.t-key{display:flex;gap:16px;color:var(--muted);font-size:12.5px}
+.t-key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.t-chart{position:relative}
+.t-chart svg{display:block;width:100%;height:auto;margin-top:6px}
+.t-chart text{font-family:var(--body);font-size:12px;fill:var(--muted)}
+.t-chart .hit{fill:transparent;cursor:default}
+.t-chart .hit:hover,.t-chart .hit:focus{fill:rgba(255,255,255,.05);outline:none}
+#tTip{position:absolute;pointer-events:none;background:var(--bg-near-black);border:1px solid var(--line);padding:8px 11px;font-size:12.5px;white-space:nowrap;z-index:5}
+#tTip b{display:block;margin-bottom:2px}
+.qtab td.neg{color:#ff9aa6}
+.qtab td .asof{display:block;color:var(--muted);font-size:12px}
+.t-link{background:none;border:none;color:var(--accent);font-family:var(--body);text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;padding:8px 0 0}
+@media(max-width:700px){ .t-two{grid-template-columns:1fr;gap:0} #tTable .qtab{font-size:11px} #tTable .qtab th{font-family:var(--body);font-size:11px;letter-spacing:0;text-transform:none;vertical-align:bottom} #tTable .qtab th,#tTable .qtab td{padding:6px 3px} }
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body,#app{background:#fff}
+  :root{--bg:#fff;--bg-near-black:#fff;--panel:#fff;--text:#111;--muted:#444;--line:#bbb}
+  header,.views,.t-bar button,.t-link,.t-end,#toast,#tTip,footer{display:none!important}
+  .page-head{padding-top:0}
+  #treasBody{zoom:.7}
+  .t-two{grid-template-columns:1fr 1fr;gap:14px}
+  .t-panel,.tile{break-inside:avoid}
+  .tiles{grid-template-columns:repeat(4,1fr);margin-top:10px}
+  .tile .v{font-size:20px}
+  .tile .v.neg,.qtab td.neg{color:#a3182b}
+  .tile.owed .v,.tile.ship .v{color:#111}
+}
 @media(max-width:620px){ .c-amt{font-size:17px} .tile .v{font-size:25px} }
 @media(max-width:560px){
   .nav{height:58px;gap:8px}
@@ -253,7 +294,7 @@ button.dot:hover{transform:scale(1.15);background-color:inherit}
     <div class="page-head">
       <h1 id="pageTitle">Store <span>Desk</span></h1>
       <div class="sub" id="stamp"></div>
-      <div class="views" role="group" aria-label="View"><button data-view="store" aria-pressed="true">Store Desk</button><button data-view="dues" aria-pressed="false">Dues</button></div>
+      <div class="views" role="group" aria-label="View"><button data-view="store" aria-pressed="true">Store Desk</button><button data-view="dues" aria-pressed="false">Dues</button><button data-view="treasurer" aria-pressed="false">Treasurer</button></div>
     </div>
 
     <div id="errBox" class="err-box" hidden></div>
@@ -296,6 +337,33 @@ button.dot:hover{transform:scale(1.15);background-color:inherit}
       <div class="weeks" id="dQuarters"></div>
       <div class="note" id="dNote"></div>
       <div style="height:60px"></div>
+    </div>
+    <div id="treasBody" hidden>
+      <div id="tErr"></div>
+      <div id="tMain">
+        <div class="t-bar">
+          <label for="tMonth">Report month</label>
+          <select id="tMonth"></select>
+          <button class="ghost" id="tPrint">Print or save PDF</button>
+        </div>
+        <div class="tiles" id="tTiles"></div>
+        <div class="t-two">
+          <div class="t-panel" id="tBal"></div>
+          <div class="t-panel" id="tDues"></div>
+        </div>
+        <div class="t-panel">
+          <h3 id="tChartTitle"></h3>
+          <div class="t-key"><span><i style="background:var(--t-sales)"></i>Completed sales</span><span><i style="background:var(--t-exp)"></i>Expenses</span></div>
+          <div class="t-chart" id="tChart"></div>
+          <div id="tTable"></div>
+        </div>
+        <div class="t-two">
+          <div class="t-panel" id="tInc"></div>
+          <div class="t-panel" id="tExp"></div>
+        </div>
+        <div class="note" id="tNote"></div>
+      </div>
+      <div class="t-end" style="height:60px"></div>
     </div>
   </div>
 
@@ -401,7 +469,7 @@ function fetchAdmin(code){
 }
 
 function load(){
-  $("loading").hidden = false; $("body").hidden = true; $("duesBody").hidden = true; $("errBox").hidden = true;
+  $("loading").hidden = false; $("body").hidden = true; $("duesBody").hidden = true; $("treasBody").hidden = true; $("errBox").hidden = true;
   fetchAdmin(CODE).then(function(res){
     if(!res || !res.ok){
       if(res && res.error === "BAD_CODE"){ lock(); return; }
@@ -431,6 +499,7 @@ function render(){
   renderTabs();
   renderOrders();
   renderDues();
+  renderTreasurer();
   setView(VIEW);
 }
 
@@ -1115,22 +1184,184 @@ function doDuesMark(action){
   step(0);
 }
 
+/* =====================================================================
+   TREASURER: monthly report, read-only
+   Data: DATA.treasurer (the sheet's Treasurer Summary tab, newest month
+   first). Every figure shown is the sheet's own; the page only adds
+   Square sales to completed store sales, and rounds nothing.
+   ===================================================================== */
+var TMONTH = null, T_SMALL = window.matchMedia("(max-width:700px)");
+var T_INCOME = [["Completed sales","Store sales, completed"],["Paid, not shipped","Store sales, paid but not shipped"],["Square sales","Square sales"],["Dues collected","Dues collected"],
+  ["Raffles and fundraisers"],["Donations received"],["Event income"],["Other income"]];
+var T_ACCOUNTS = [["Bank","Bank (Blaze checking)"],["Cash","Cash box"],["Cash App","Cash App"],["Venmo","Venmo"]];
+
+function tMoney(n){ n = Number(n||0); return (n < 0 ? "-" : "") + money(Math.abs(n)); }
+function tVal(row, k){ var x = row.values[k]; return x == null ? 0 : x; }
+function tSales(row){ return tVal(row,"Completed sales") + tVal(row,"Square sales"); }
+function tName(ym, long){
+  var p = ym.split("-");
+  return new Date(Number(p[0]), Number(p[1])-1, 1).toLocaleDateString("en-US", long ? {month:"long",year:"numeric"} : {month:"short"});
+}
+function tDay(s){
+  var p = s.split("-");
+  return new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+}
+function tExpenseCols(T){
+  var a = T.columns.indexOf("Total income"), b = T.columns.indexOf("Total expenses");
+  return T.columns.slice(a+1, b);
+}
+
+function renderTreasurer(){
+  var T = DATA && DATA.treasurer;
+  var bad = !T ? "The deployed Apps Script doesn\u2019t send Treasurer data yet. Redeploy it (Manage deployments \u2192 pencil \u2192 New version)."
+    : !T.ok ? (T.error === "FORMULA_ERROR" ? "A formula on the Treasurer Summary tab is showing an error, so no figures are shown here. Fix it in the sheet, then hit Refresh."
+      : T.error === "NO_SUMMARY_TAB" ? "The Treasurer Summary tab wasn\u2019t found. It may have been removed, or one of its headers renamed."
+      : "The script couldn\u2019t read the Treasurer Summary tab. " + (T.detail || ""))
+    : !T.months.length ? "The Treasurer Summary tab has no months in it." : null;
+  $("tMain").hidden = !!bad;
+  $("tErr").innerHTML = bad ? '<div class="err-box">' + esc(bad) + "</div>" : "";
+  if(bad) return;
+
+  // offer months back to the first one with anything recorded
+  var last = 0;
+  T.months.forEach(function(r, i){ if(tVal(r,"Total income") || tVal(r,"Total expenses") || r.values["Total balance"] != null) last = i; });
+  var avail = T.months.slice(0, last+1);
+  var at = avail.map(function(r){ return r.month; }).indexOf(TMONTH);
+  if(at < 0){ at = 0; TMONTH = avail[0].month; }
+  $("tMonth").innerHTML = avail.map(function(r, i){
+    return '<option value="' + r.month + '"' + (i===at?" selected":"") + ">" + esc(tName(r.month,true)) + (i===0?" (to date)":"") + "</option>";
+  }).join("");
+
+  var row = avail[at], now = T.months[0], name = tName(row.month, true);
+  var net = tVal(row,"Net"), owed = tVal(now,"All unpaid sales"), n = tVal(now,"All unpaid orders");
+  $("tTiles").innerHTML =
+    tile("owed", "Sales not yet paid", money(owed), n + " order" + (n===1?"":"s") + ", all dates, as of now") +
+    tile("", "Completed sales", money(tSales(row)), name + ", store and Square") +
+    tile("", "Expenses", money(tVal(row,"Total expenses")), name) +
+    tile("", "Net", tMoney(net), "all income less expenses").replace('class="v"', 'class="v' + (net<0?" neg":"") + '"');
+
+  // balances, each with the date it was last counted
+  var h = "<h3>Account balances</h3><table class=\"qtab\">";
+  T_ACCOUNTS.forEach(function(a){
+    var b = row.values[a[0]], d = null;
+    T.counts.forEach(function(c){ if(c.account === a[0] && c.date.slice(0,7) <= row.month && (!d || c.date > d)) d = c.date; });
+    h += "<tr><td>" + esc(a[1]) + '<span class="asof">' + (b == null ? "no balance recorded" : d ? "as of " + esc(tDay(d)) : "") + "</span></td><td>" + (b == null ? "–" : tMoney(b)) + "</td></tr>";
+  });
+  h += '<tr class="tot"><td>Total recorded</td><td>' + (row.values["Total balance"] == null ? "–" : tMoney(row.values["Total balance"])) + "</td></tr></table>";
+  $("tBal").innerHTML = h;
+
+  renderTreasDues();
+
+  // this month and the five before it, oldest first
+  var six = T.months.slice(at, at+6).reverse();
+  $("tChartTitle").textContent = "Completed sales and expenses, " + tName(six[0].month,true) + " to " + name;
+  $("tChart").innerHTML = tChart(six);
+  $("tTable").innerHTML = '<table class="qtab"><tr><th>Month</th><th>Completed sales</th><th>Total income</th><th>Expenses</th><th>Net</th></tr>' +
+    six.slice().reverse().map(function(r){
+      var x = tVal(r,"Net");
+      return "<tr><td>" + esc(tName(r.month) + " " + r.month.slice(0,4)) + "</td><td>" + money(tSales(r)) + "</td><td>" + money(tVal(r,"Total income")) + "</td><td>" +
+        money(tVal(r,"Total expenses")) + '</td><td class="' + (x<0?"neg":"") + '">' + tMoney(x) + "</td></tr>";
+    }).join("") + "</table>";
+
+  $("tInc").innerHTML = tBreak("Income", name, T_INCOME, row, "Total income");
+  $("tExp").innerHTML = tBreak("Expenses", name, tExpenseCols(T).map(function(k){ return [k]; }), row, "Total expenses");
+
+  $("tNote").textContent = "Store sales are dated by order date. Total income includes orders that are paid but not shipped; the completed sales figure does not. " +
+    "Enter expenses, Square totals and account balances on the Ledger tab of the Store Tracker. Store orders and confirmed dues are counted automatically.";
+}
+
+function tBreak(title, name, cols, row, totalKey){
+  var rows = cols.filter(function(c){ return tVal(row, c[0]) !== 0; }).map(function(c){
+    return "<tr><td>" + esc(c[1] || c[0]) + "</td><td>" + tMoney(tVal(row, c[0])) + "</td></tr>";
+  }).join("");
+  return "<h3>" + title + ", " + esc(name) + '</h3><table class="qtab">' + (rows || '<tr><td colspan="2" class="fut">Nothing recorded</td></tr>') +
+    '<tr class="tot"><td>Total</td><td>' + tMoney(tVal(row, totalKey)) + "</td></tr></table>";
+}
+
+/* Dues in brief, by the Dues view's own rules, for the current dues year. */
+function renderTreasDues(){
+  var T = dT();
+  if(!T){ $("tDues").innerHTML = "<h3>Member dues</h3><p>Not available.</p>"; return; }
+  var y = Math.max(T.trackFromYear, dToday().getFullYear());
+  var s = { expected:0, paid:0, rep:0, late:0 }, act = 0, per = [0,0,0,0];
+  T.members.forEach(function(m){
+    if(m.active) act++;
+    [1,2,3,4].forEach(function(q){
+      var c = dQuarter(m, y, q);
+      if(c.state === "na") return;
+      if(c.state === "paid"){ s.paid += c.entry.amount; s.expected += c.entry.amount; if(m.active) per[q-1]++; }
+      else if(c.state === "rep"){ s.rep += c.entry.amount; s.expected += c.entry.amount; }
+      else { s.expected += c.rate; if(c.state === "late") s.late += c.rate; }
+    });
+  });
+  $("tDues").innerHTML = "<h3>Member dues, " + y + '</h3><table class="qtab">' +
+    "<tr><td>Collected of " + money(s.expected) + " expected</td><td>" + money(s.paid) + "</td></tr>" +
+    "<tr><td>Reported, awaiting confirmation</td><td>" + money(s.rep) + "</td></tr>" +
+    "<tr><td>Past due</td><td>" + money(s.late) + "</td></tr>" +
+    "<tr><td>Members paid, Q1 / Q2 / Q3 / Q4</td><td>" + per.join(" / ") + " of " + act + "</td></tr></table>" +
+    '<button class="t-link" id="tToDues">Open the Dues tab for each member</button>';
+}
+
+function tChart(rows){
+  var small = T_SMALL.matches, W = small ? 340 : 1000, H = small ? 210 : 250, L = small ? 48 : 62, R = 8, TOP = 22, B = 26, ph = H-TOP-B;
+  var max = Math.max.apply(null, rows.map(function(r){ return Math.max(tSales(r), tVal(r,"Total expenses")); }).concat([1]));
+  var raw = max/4, mag = Math.pow(10, Math.floor(Math.log(raw)/Math.LN10));
+  var step = [1,2,2.5,5,10].map(function(k){ return k*mag; }).filter(function(k){ return k >= raw; })[0];
+  var top = Math.ceil(max/step)*step, y = function(v){ return TOP + ph - Math.max(0,v)/top*ph; };
+  var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Completed sales and expenses by month. The same figures are in the table below.">';
+  for(var g = 0; g <= top + step/2; g += step)
+    s += '<line x1="' + L + '" x2="' + (W-R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--line)"/><text x="' + (L-8) + '" y="' + (y(g)+4) + '" text-anchor="end">$' + g.toLocaleString("en-US") + "</text>";
+  var band = (W-L-R)/rows.length, bw = small ? 14 : 24;
+  rows.forEach(function(r, i){
+    var cx = L + band*(i+.5);
+    [[tSales(r),"--t-sales",cx-bw-1],[tVal(r,"Total expenses"),"--t-exp",cx+1]].forEach(function(b){
+      var h = y(0)-y(b[0]), k = Math.min(4,h);
+      if(h > 0) s += '<path fill="var(' + b[1] + ')" d="M' + b[2] + " " + y(0) + "v" + (-(h-k)) + "q0 " + (-k) + " " + k + " " + (-k) + "h" + (bw-2*k) + "q" + k + " 0 " + k + " " + k + "v" + (h-k) + 'z"/>';
+    });
+    s += '<text x="' + cx + '" y="' + (H-7) + '" text-anchor="middle">' + esc(tName(r.month)) + "</text>" +
+      '<rect class="hit" tabindex="0" x="' + (cx-band/2) + '" y="' + TOP + '" width="' + band + '" height="' + ph + '" data-at="' + (cx/W*100) + '" data-m="' + esc(tName(r.month,true)) +
+      '" data-s="' + money(tSales(r)) + '" data-e="' + money(tVal(r,"Total expenses")) + '" aria-label="' + esc(tName(r.month,true) + ": completed sales " + money(tSales(r)) + ", expenses " + money(tVal(r,"Total expenses"))) + '"/>';
+  });
+  return s + '</svg><div id="tTip" hidden></div>';
+}
+function tTip(e){
+  var tip = $("tTip"), r = e.target.closest ? e.target.closest("rect.hit") : null;
+  if(!tip) return;
+  tip.hidden = !r;
+  if(!r) return;
+  tip.innerHTML = "<b>" + esc(r.dataset.m) + "</b>Completed sales " + esc(r.dataset.s) + "<br>Expenses " + esc(r.dataset.e);
+  var w = $("tChart").clientWidth, x = Number(r.dataset.at)/100*w - tip.offsetWidth/2;
+  tip.style.left = Math.max(0, Math.min(w - tip.offsetWidth, x)) + "px"; tip.style.top = "0px";
+}
+$("tChart").addEventListener("mouseover", tTip);
+$("tChart").addEventListener("focusin", tTip);
+$("tChart").addEventListener("mouseleave", function(){ if($("tTip")) $("tTip").hidden = true; });
+$("tChart").addEventListener("focusout", function(){ if($("tTip")) $("tTip").hidden = true; });
+$("tMonth").addEventListener("change", function(){ TMONTH = $("tMonth").value; renderTreasurer(); });
+T_SMALL.addEventListener("change", function(){ if(DATA && DATA.ok) renderTreasurer(); });
+$("tPrint").addEventListener("click", function(){ window.print(); });
+$("tDues").addEventListener("click", function(e){ if(e.target.id === "tToDues"){ setView("dues"); window.scrollTo(0,0); } });
+
+var VIEWS = {
+  store:     { el:"body",      title:"Store <span>Desk</span>" },
+  dues:      { el:"duesBody",  title:"Dues <span>Tracker</span>" },
+  treasurer: { el:"treasBody", title:"Treasurer <span>Report</span>" }
+};
 function setView(v){
   VIEW = v;
   try{ sessionStorage.setItem("lc_admin_view", v); }catch(e){}
   Array.prototype.forEach.call(document.querySelectorAll(".views button"), function(b){
     b.setAttribute("aria-pressed", String(b.dataset.view === v));
   });
-  $("pageTitle").innerHTML = v === "dues" ? "Dues <span>Tracker</span>" : "Store <span>Desk</span>";
+  $("pageTitle").innerHTML = VIEWS[v].title;
   if(DATA && DATA.ok){
-    $("body").hidden = (v !== "store");
-    $("duesBody").hidden = (v !== "dues");
+    Object.keys(VIEWS).forEach(function(k){ $(VIEWS[k].el).hidden = (k !== v); });
   }
 }
 Array.prototype.forEach.call(document.querySelectorAll(".views button"), function(b){
   b.addEventListener("click", function(){ setView(b.dataset.view); });
 });
-try{ var sv = sessionStorage.getItem("lc_admin_view"); if(sv === "dues" || sv === "store") VIEW = sv; }catch(e){}
+try{ var sv = sessionStorage.getItem("lc_admin_view"); if(VIEWS.hasOwnProperty(sv)) VIEW = sv; }catch(e){}
 
 var toastT = null;
 function toast(msg){
